@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+
+# Python cache/bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+MarvelRivals/ML/venv-system/
+ML_MR_v1/ML/venv-system/
+
+# Local runtime files
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+
+# Data/artifacts generated locally
+MarvelRivals/data/
+ML_MR_v1/data/
+feedback.csv
+
+# IDE/editor
+.vscode/
+.idea/
+
+# OS/editor swap
+*.swp
+*.swo
+*~

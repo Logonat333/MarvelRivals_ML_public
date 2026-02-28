@@ -1,0 +1,161 @@
+# info.md
+
+## Описание проекта
+
+**Цель проекта**
+Создать сквозной конвейер анализа и машинного обучения для игровых матчей:
+
+* Оценить и предсказать исходы матчей.
+* Прогнозировать ключевые метрики игрока.
+* Обнаруживать аномальные игры.
+* Проводить каузальный анализ влияния героев.
+* Исследовать синергию командных составов.
+* Определять значимые баны и их эффект.
+* Рекомендовать героев игроку.
+* Определять контр-пики сильных противников.
+* Анализировать дефицит ресурсов (урон, лечение, полученный урон).
+
+---
+
+## Структура репозитория
+
+```
+ML_MR_v1/
+│
+├── ML/
+│   ├── main.py               # основной скрипт запуска конвейера
+│   └── modules/              # модули анализа
+│       ├── classification.py   # классификация исхода матча
+│       ├── regression.py       # регрессия ключевых метрик
+│       ├── anomaly.py          # обнаружение аномалий (IsolationForest)
+│       ├── causal_analysis.py  # каузальный анализ влияния героев
+│       ├── synergy_graph.py    # синергия героев по совместным матчам
+│       ├── ban_analysis.py     # анализ стандартных, целевых и эффектов банов
+│       ├── recommender.py      # SVD-рекомендации героев
+│       ├── counter_pick.py     # анализ контр-пиков противников
+│       ├── resource_gap.py     # анализ дефицита ресурсов
+│       ├── explainable.py      # SHAP-анализ модели классификации
+│       └── report.py           # генерация итогового Markdown-отчёта
+│
+├── utils/
+│   ├── data_loader.py        # загрузка и предобработка Excel-данных
+│   └── features.py           # создание признаков (one-hot, логи и т.д.)
+│
+└── data/                     # результаты и отчёты
+    └── ML_report/
+        └── report_YYYYMMDD_HHMMSS/
+            ├── ML_<source>.xlsx
+            ├── anomalies_only.csv
+            ├── causal/causal_summary.csv
+            ├── hero_synergy/*.csv
+            ├── ban_analysis/*.csv
+            ├── recommendations.csv
+            ├── counter_picks.csv
+            ├── resource_gap_summary.csv
+            └── report.md
+```
+
+---
+
+## Роль файлов и модулей
+
+### main.py
+
+* Выполняет диалог выбора Excel-файла.
+* Копирует файл в папку отчёта с временной меткой.
+* Загружает листы `Matches`, `Players`, `1`.
+* Вызывает модули анализа по порядку.
+* Генерирует итоговый `report.md`.
+
+### utils/data\_loader.py
+
+* Читает Excel-листы `Matches`, `Players` и (опционально) `1` с историей корректировок.
+
+### utils/features.py
+
+* Строит табличные признаки (one-hot, логарифмы, количественные).
+
+### modules/classification.py
+
+* RandomForestClassifier для прогноза победы.
+* Оценивает AUC (5-кратная CV).
+
+### modules/regression.py
+
+* Прогнозирует `kills`, `deaths`, `assists`.
+* Оценивает MAE для каждой метрики.
+
+### modules/anomaly.py
+
+* IsolationForest для выявления аномалий.
+* Сохраняет только аномальные матчи в `anomalies_only.csv`.
+
+### modules/causal\_analysis.py
+
+* Оценивает среднее каузальное влияние (ATE) для топ-10 героев.
+* Сохраняет `causal/causal_summary.csv`.
+
+### modules/synergy\_graph.py
+
+* Строит статистику по парам, тройкам, 4–6 героев.
+* Считает `total_matches`, `wins`, `win_rate`.
+* Сохраняет CSV в `hero_synergy/`.
+
+### modules/ban\_analysis.py
+
+* Анализ стандартных банов (частота и доля).
+* Эффект бана на общую win\_rate.
+* Таргетированные баны по комбинациям героев.
+* Сохраняет CSV в папке `ban_analysis/`.
+
+### modules/recommender.py
+
+* SVD-рекомендации героев по историям побед.
+* Сохраняет `recommendations.csv`.
+
+### modules/counter\_pick.py
+
+* Анализ контр-пиков: снижение вашей win\_rate против оппонентов.
+* Сохраняет `counter_picks.csv`.
+
+### modules/resource\_gap.py
+
+* Анализ дефицита `damage`, `healing`, `dmg_taken`.
+* Усредняет отрицательные отклонения от средних по герою.
+* Сохраняет `resource_gap_summary.csv`.
+
+### modules/explainable.py
+
+* SHAP-анализ модели классификации.
+* Сохраняет `shap_summary.png` — столбчатую диаграмму важности признаков.
+
+### modules/report.py
+
+* Составляет человекочитаемый отчёт `report.md`.
+* Включает пояснения показателей и ссылки на CSV.
+
+---
+
+## Установка зависимостей
+
+```bash
+pip3 install \
+  pandas numpy scipy scikit-learn \
+  openpyxl lightgbm networkx shap matplotlib \
+  tkinter causalinference
+```
+
+---
+
+## Запуск проекта
+
+```bash
+cd ML_MR_v1/ML
+python3 main.py
+```
+
+В диалоге выбора файла укажите ваш Excel-файл, дождитесь завершения: все отчёты появятся в папке `data/ML_report/report_<timestamp>/`.
+
+---
+
+*Автор: LogonAT33*

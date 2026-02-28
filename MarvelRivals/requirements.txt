@@ -1,0 +1,13 @@
+requests
+selenium
+pandas
+openpyxl
+numpy
+networkx
+scikit-learn
+dowhy
+matplotlib
+shap
+playwright
+python-telegram-bot
+python-dotenv

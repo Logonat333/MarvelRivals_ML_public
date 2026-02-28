@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"name": "Cashflow",
+			"path": "../Cashflow"
+		},
+		{
+			"name": "Money_ML",
+			"path": "../Money_ML"
+		}
+	],
+	"settings": {}
+}
